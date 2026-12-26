@@ -12,7 +12,9 @@ def fetch_all(api, per_page=50, sleep=time.sleep):
     headers = {"Authorization": "Bearer " + token}
     all_rows = []
     page = 1
+    api_calls = 0
     while True:
+        api_calls = api_calls + 1
         try:
             response = api.get(page=page, per_page=per_page, headers=headers)
         except requests.exceptions.Timeout:
@@ -27,7 +29,7 @@ def fetch_all(api, per_page=50, sleep=time.sleep):
             break
         all_rows.extend(response.json())
         page = page + 1        
-    print(page, len(all_rows))
+    print(page, len(all_rows), api_calls)
     return []
 
 
