@@ -12,8 +12,19 @@ def fetch_all(api, per_page=50, sleep=time.sleep):
     headers = {"Authorization": "Bearer " + token}
     all_rows = []
     page = 1
-    while page <= 3:
-        response = api.get(page=page, per_page=per_page, headers=headers)
+    while True:
+        try:
+            response = api.get(page=page, per_page=per_page, headers=headers)
+        except requests.exceptions.Timeout:
+            print("timeout", page)
+            sleep(1)
+            continue
+        if response.status_code == 429:
+            print("waiting", page)
+            sleep(2)
+            continue
+        if not response.json():
+            break
         all_rows.extend(response.json())
         page = page + 1        
     print(page, len(all_rows))
